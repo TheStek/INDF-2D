@@ -123,10 +123,11 @@ depthLimitedSearch g destination next branches d exploredList
 -- | The cost function calculates the current cost of a trace. The cost for a single transition is given in the adjacency matrix.
 -- The cost of a whole trace is the sum of all relevant transition costs.
 cost :: Graph ->Branch  -> Int
+cost gr branch = sum [head (drop ((numNodes * from) + to) gr) | (to, from) <- zip (init branch) (tail branch)]
 -- cost gr (x:[]) = 0
 -- cost gr (x:xs) = cost gr xs + ((take (x * numNode) (drop (head xs) gr))!!x)
 
-cost gr branch = sum [head (drop ((numNodes * from) + to) gr) | (to, from) <- zip (init branch) (tail branch)]
+
 
 
 -- | The getHr function reads the heuristic for a node from a given heuristic table.
@@ -149,7 +150,7 @@ aStarSearch g destination next getHr hrTable cost branches exploredList
   | otherwise = aStarSearch g destination next getHr hrTable cost newBranches newExploredList
   where
     (_, currBranch) = minimum [((getHr hrTable (head branch)) + (cost g branch), branch) | branch<-branches]
-    newBranches = (next currBranch g) ++ [b |b<-branches, b /= currBranch]
+    newBranches = (next currBranch g) ++ [b |b <- branches, b /= currBranch]
     newExploredList = (head currBranch : exploredList)
 
 
@@ -164,7 +165,9 @@ aStarSearch g destination next getHr hrTable cost branches exploredList
 
 -- The function determines the score of a terminal state, assigning it a value of +1, -1 or 0:
 eval :: Game -> Int
-eval game = undefined
+eval game = if checkWin game maxPlayer then 1 else (if checkWin game minPlayer then (-1) else 0)
+
+
 
 -- | The alphabeta function should return the minimax value using alphabeta pruning.
 -- The eval function should be used to get the value of a terminal state.
@@ -186,6 +189,3 @@ minimax player game=undefined
 -- Functions which increase the complexity of the algorithm will not get additional scores
 -}
 
-
-compareByTotalCost::(Int, Branch) -> (Int, Branch) -> Ordering
-compareByTotalCost (a,_) (b,_) = compare a b

@@ -20,11 +20,17 @@ depthLimit = 40
 
 -- you can change the graph, start- and endNode  and the heuristicTable variable to test out different graphs!
 graph::Graph
-graph=[0,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0]
+graph = [0,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0]
 
 
 graph2::Graph
 graph2 = [0,0,0,0,0,0,20,5,30,0,0,0,100,0,0,0]
+
+
+g3::Graph
+g3 = [0,99,2,0,0,0,0,1,0,3,0,0,0,0,0,0]
+
+
 
 hrt::[Int]
 hrt = [0, 140, 30, 100]
@@ -34,10 +40,10 @@ heuristicTable::[Int]
 heuristicTable=[30,9,4,0]
 
 startNode::Node
-startNode =0
+startNode = 0
 
 endNode::Node
-endNode=3
+endNode = 3
 
 
 
