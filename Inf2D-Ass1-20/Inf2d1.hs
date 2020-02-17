@@ -61,6 +61,9 @@ numNodes = 4
 -- Your function should return an empty list if the input search branch is empty.
 -- This implementation of next function does not backtrace branches.
 
+
+-- Check for an empty input branch first and if so return an empty list
+-- 
 next::Branch -> Graph ->  [Branch]
 next [] g = []
 next branch g = [node : branch | node <- nextNodes]
@@ -75,7 +78,7 @@ checkArrival::Node -> Node -> Bool
 checkArrival destination curNode = destination == curNode
 
 explored::Node-> [Node] ->Bool
-explored point exploredList = elem point exploredList
+explored = elem 
 
 
 
@@ -172,7 +175,11 @@ eval game = if checkWin game maxPlayer then 1 else (if checkWin game minPlayer t
 -- | The alphabeta function should return the minimax value using alphabeta pruning.
 -- The eval function should be used to get the value of a terminal state.
 alphabeta:: Role -> Game -> Int
-alphabeta  player game = undefined
+alphabeta  player game = v
+  where
+    alpha = -2
+    beta = 2
+    v = maxValue player game alpha beta
 
 
 -- | OPTIONAL!
@@ -189,3 +196,14 @@ minimax player game=undefined
 -- Functions which increase the complexity of the algorithm will not get additional scores
 -}
 
+
+
+maxValue :: Role -> Game -> Int -> Int -> Int
+maxValue player game alpha beta
+  | terminal game = eval game
+  | otherwise = v
+  where
+    actions = movesAndTurns game role
+
+minValue :: Role -> Game -> Int -> Int -> Int
+minValue player game alpha beta  = undefined
