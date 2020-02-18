@@ -207,3 +207,8 @@ maxValue player game alpha beta
 
 minValue :: Role -> Game -> Int -> Int -> Int
 minValue player game alpha beta  = undefined
+
+
+-- moves v alpha beta
+maxValueHelper :: [Game] -> Int -> Int -> Int -> Int
+maxValueHelper [] v alpha beta = undefined
