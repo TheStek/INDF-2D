@@ -93,15 +93,13 @@ explored = elem
 
 
 breadthFirstSearch::Graph -> Node->(Branch ->Graph -> [Branch])->[Branch]->[Node]->Maybe Branch
+breadthFirstSearch _ _ _ [] _ = Nothing
 breadthFirstSearch g destination next branches exploredList
-  | any (\b -> checkArrival destination (head b)) branches = Just (head [b | b<-branches, checkArrival  destination (head b)])
-  | length exploredList == numNodes = Nothing
-  | and [explored (head b) exploredList | b<-branches] = Nothing
+  | checkArrival destination (head $ head branches) = Just (head branches)
   | otherwise = breadthFirstSearch g destination next newBranches newExploredList
     where
-      newBranches = concat [next b g | b<-branches]
-      newExploredList = exploredList ++ [x | (x:xs) <- branches, not $ explored x exploredList]
-
+      newBranches =  (tail branches) ++ [b | b <- (next (head branches) g), not $ explored (head b) exploredList]
+      newExploredList = (head $ head branches) : exploredList
 
 -- | Depth-Limited Search
 -- The depthLimitedSearch function is similiar to the depthFirstSearch function,
@@ -110,13 +108,13 @@ breadthFirstSearch g destination next branches exploredList
 depthLimitedSearch::Graph ->Node->(Branch ->Graph-> [Branch])->[Branch]-> Int->[Node]-> Maybe Branch
 depthLimitedSearch _ _ _ [] _ _ = Nothing
 depthLimitedSearch g destination next branches d exploredList
-  | any (\b -> checkArrival destination (head b)) branches = Just (head [b | b<-branches, checkArrival  destination (head b)])
-  | length exploredList == numNodes = Nothing
+  | checkArrival destination (head $ head branches) = Just (head branches)
   | otherwise = depthLimitedSearch g destination next newBranches d newExploredList
       where
         nextBranches = if (length (head branches) <= d) then next (head branches) g else []
         newBranches = nextBranches ++ (tail branches)
         newExploredList = exploredList ++ [x | (x:xs) <- branches, not $ explored x exploredList]
+
 
 
 -- | Section 4: Informed search
@@ -175,11 +173,17 @@ eval game = if checkWin game maxPlayer then 1 else (if checkWin game minPlayer t
 -- | The alphabeta function should return the minimax value using alphabeta pruning.
 -- The eval function should be used to get the value of a terminal state.
 alphabeta:: Role -> Game -> Int
-alphabeta  player game = v
+alphabeta  player game
+  | player == maxPlayer = maxValue game 2 -2
+  |otherwise = minValue game 2 -2
   where
-    alpha = -2
-    beta = 2
-    v = maxValue player game alpha beta
+
+    maxValue g alpha beta
+      | terminal g = eval g
+      | otherwise = maximum min
+      where
+        games = moves g player
+
 
 
 -- | OPTIONAL!
@@ -189,26 +193,14 @@ alphabeta  player game = v
 -- The minimax function should return the minimax value of the state (without alphabeta pruning).
 -- The eval function should be used to get the value of a terminal state.
 minimax:: Role -> Game -> Int
-minimax player game=undefined
+minimax player game
+    | terminal game = eval game
+    | player == maxPlayer = maximum [minimax (switch player) g | g <- moves game player]
+    | otherwise = minimum [minimax (switch player) g | g <- moves game player]
+
+
 {- Auxiliary Functions
 -- Include any auxiliary functions you need for your algorithms below.
 -- For each function, state its purpose and comment adequately.
 -- Functions which increase the complexity of the algorithm will not get additional scores
 -}
-
-
-
-maxValue :: Role -> Game -> Int -> Int -> Int
-maxValue player game alpha beta
-  | terminal game = eval game
-  | otherwise = v
-  where
-    actions = movesAndTurns game role
-
-minValue :: Role -> Game -> Int -> Int -> Int
-minValue player game alpha beta  = undefined
-
-
--- moves v alpha beta
-maxValueHelper :: [Game] -> Int -> Int -> Int -> Int
-maxValueHelper [] v alpha beta = undefined
