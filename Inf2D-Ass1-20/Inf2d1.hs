@@ -111,8 +111,8 @@ depthLimitedSearch g destination next branches d exploredList
   | checkArrival destination (head $ head branches) = Just (head branches)
   | otherwise = depthLimitedSearch g destination next newBranches d newExploredList
       where
-        nextBranches = if (length (head branches) <= d) then next (head branches) g else []
-        newBranches = nextBranches ++ (tail branches)
+        nextBranches = if (length (head branches) <= d) then  [b | b <- (next (head branches) g), not $ explored (head b) exploredList] else []
+        newBranches = [nextBranches] ++ (tail branches)
         newExploredList = exploredList ++ [x | (x:xs) <- branches, not $ explored x exploredList]
 
 
