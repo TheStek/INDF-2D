@@ -174,7 +174,30 @@ eval game = if checkWin game maxPlayer then 1 else (if checkWin game minPlayer t
 -- | The alphabeta function should return the minimax value using alphabeta pruning.
 -- The eval function should be used to get the value of a terminal state.
 alphabeta:: Role -> Game -> Int
-alphabeta = minimax
+alphabeta player game = fn [game] (2) (-2)
+    where
+        fn = if player == maxPlayer then maxV else minV
+
+        maxV gs a b
+            | terminal (head gs) && (length gs == 1) = eval (head gs)
+            | otherwise = maxVLoop gs a b (-2)
+
+        minV gs a b
+            | terminal (head gs) && (length gs == 1) = eval (head gs)
+            | otherwise = minVLoop gs a b (2)
+        
+        maxVLoop [] _ _ v = v
+        maxVLoop (x:xs) a b v
+            | v' >= b = v'
+            | otherwise = maxVLoop xs (max v' a) b v'
+            where v' = max v $ minV (moves x maxPlayer) a b
+
+    
+        minVLoop [] _ _ v = v
+        minVLoop (x:xs) a b v
+            | v' <= a = v'
+            | otherwise = minVLoop xs a (min v' b) v'
+            where v' = min v $ maxV (moves x minPlayer) a b
 
 
 -- | OPTIONAL!
