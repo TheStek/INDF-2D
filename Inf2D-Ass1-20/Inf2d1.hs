@@ -124,7 +124,7 @@ depthLimitedSearch g destination next branches d exploredList
 -- | The cost function calculates the current cost of a trace. The cost for a single transition is given in the adjacency matrix.
 -- The cost of a whole trace is the sum of all relevant transition costs.
 cost :: Graph ->Branch  -> Int
-cost gr branch = sum [head (drop (((sizeOfGraph g) * from) + to) gr) | (to, from) <- zip (init branch) (tail branch)]
+cost gr branch = sum [head (drop (((sizeOfGraph gr) * from) + to) gr) | (to, from) <- zip (init branch) (tail branch)]
 -- cost gr (x:[]) = 0
 -- cost gr (x:xs) = cost gr xs + ((take (x * numNode) (drop (head xs) gr))!!x)
 
