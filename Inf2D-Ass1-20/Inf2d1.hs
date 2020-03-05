@@ -109,7 +109,7 @@ depthLimitedSearch::Graph ->Node->(Branch ->Graph-> [Branch])->[Branch]-> Int->[
 depthLimitedSearch _ _ _ [] _ _ = Nothing
 depthLimitedSearch g destination next branches d exploredList
   | checkArrival destination (head $ head branches) = Just (head branches)
-  | length (head branches) >= d+1 = depthLimitedSearch g destination next (tail branches) d (foldr (++) (tail branches))
+  | length (head branches) >= d+1 = depthLimitedSearch g destination next (tail branches) d (foldr (++) [] (tail branches))
   | otherwise = depthLimitedSearch g destination next newBranches d newExploredList
       where
         nextBranches = if (length (head branches) <= d) then  [b | b <- next (head branches) g, not $ explored (head b) exploredList] else []
