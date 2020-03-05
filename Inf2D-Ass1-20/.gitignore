@@ -1,0 +1,6 @@
+*.o
+*.hi
+dist-newstile/
+try.hs
+Generator.hs
+Autotests.10.hs

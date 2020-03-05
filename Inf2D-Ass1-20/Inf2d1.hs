@@ -69,7 +69,7 @@ next [] g = []
 next branch g = [node : branch | node <- nextNodes]
   where
     lastNode = head branch
-    nextNodes = [n | (n, indicator) <- zip [0..numNodes-1] (drop (lastNode * numNodes) g), indicator /= 0]
+    nextNodes = [n | (n, indicator) <- zip [0..(sizeOfGraph g)-1] (drop (lastNode * (sizeOfGraph g)) g), indicator /= 0]
 
 
 
@@ -124,7 +124,7 @@ depthLimitedSearch g destination next branches d exploredList
 -- | The cost function calculates the current cost of a trace. The cost for a single transition is given in the adjacency matrix.
 -- The cost of a whole trace is the sum of all relevant transition costs.
 cost :: Graph ->Branch  -> Int
-cost gr branch = sum [head (drop ((numNodes * from) + to) gr) | (to, from) <- zip (init branch) (tail branch)]
+cost gr branch = sum [head (drop (((sizeOfGraph g) * from) + to) gr) | (to, from) <- zip (init branch) (tail branch)]
 -- cost gr (x:[]) = 0
 -- cost gr (x:xs) = cost gr xs + ((take (x * numNode) (drop (head xs) gr))!!x)
 
@@ -194,3 +194,7 @@ minimax player game
 -- For each function, state its purpose and comment adequately.
 -- Functions which increase the complexity of the algorithm will not get additional scores
 -}
+
+
+sizeOfGraph :: Graph -> Int
+sizeOfGraph g = sqrt (length g )
