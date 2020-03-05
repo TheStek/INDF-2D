@@ -119,7 +119,7 @@ depthLimitedSearch g destination next branches d exploredList
         --newExploredList = (head $ head branches) : exploredList
 
 
---| length (head branches) >= d+1 = depthLimitedSearch g destination next (tail branches) d (foldr (++) [] (tail branches))
+-- | length (head branches) >= d+1 = depthLimitedSearch g destination next (tail branches) d (foldr (++) [] (tail branches))
 
 
 -- | Section 4: Informed search
