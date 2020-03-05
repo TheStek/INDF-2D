@@ -111,7 +111,7 @@ depthLimitedSearch g destination next branches d exploredList
   | checkArrival destination (head $ head branches) = Just (head branches)
   | otherwise = depthLimitedSearch g destination next newBranches d newExploredList
       where
-        nextBranches = if (length (head branches) <= d) then  [b | b <- (next (head branches) g), not $ explored (head b) exploredList] else []
+        nextBranches = if (length (head branches) <= d+1) then  [b | b <- (next (head branches) g), not $ explored (head b) exploredList] else []
         newBranches = nextBranches ++ (tail branches)
         newExploredList = exploredList ++ [x | (x:xs) <- branches, not $ explored x exploredList]
 
@@ -125,9 +125,8 @@ depthLimitedSearch g destination next branches d exploredList
 -- The cost of a whole trace is the sum of all relevant transition costs.
 cost :: Graph ->Branch  -> Int
 cost _ [] = 0
+cost [] _ = 0
 cost gr branch = sum [head (drop (((sizeOfGraph gr) * from) + to) gr) | (to, from) <- zip (init branch) (tail branch)]
--- cost gr (x:[]) = 0
--- cost gr (x:xs) = cost gr xs + ((take (x * numNode) (drop (head xs) gr))!!x)
 
 
 
