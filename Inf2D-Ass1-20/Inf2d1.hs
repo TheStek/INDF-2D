@@ -197,4 +197,4 @@ minimax player game
 
 
 sizeOfGraph :: Graph -> Int
-sizeOfGraph g = floor $ fromIntegral $ sqrt (length g )
+sizeOfGraph g = floor $ sqrt $ fromIntegral (length g )
