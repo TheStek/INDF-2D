@@ -105,28 +105,16 @@ breadthFirstSearch g destination next branches exploredList
 -- The depthLimitedSearch function is similiar to the depthFirstSearch function,
 -- except its search is limited to a pre-determined depth, d, in the search tree.
 
-
-depthLimitedSearch :: Node-> (Branch-> [Branch])-> [Branch]-> Int-> [Node]-> Maybe Branch
-depthLimitedSearch destination next [] d exploredList = Nothing
-depthLimitedSearch destination next  branches d exploredList
-  | checkArrival destination (head currBranch) = Just currBranch
-  | d == 0 = Nothing
-  | length currBranch > d= depthLimitedSearch destination next (tail branches) d exploredList
-  | head currBranch `notElem` exploredList = depthLimitedSearch destination next ( next currBranch ++ tail branches ) d (head currBranch : exploredList)
-  | otherwise = depthLimitedSearch destination next (tail branches) d exploredList
-  where currBranch = head branches
-
-
--- depthLimitedSearch::Graph ->Node->(Branch ->Graph-> [Branch])->[Branch]-> Int->[Node]-> Maybe Branch
--- depthLimitedSearch _ _ _ [] _ _ = Nothing
--- depthLimitedSearch g destination next branches d exploredList
---   | checkArrival destination (head $ head branches) = Just (head branches)
---   | length (head branches) >= d+1 = depthLimitedSearch g destination next (tail branches) d (foldr (++) [] (tail branches))
---   | otherwise = depthLimitedSearch g destination next newBranches d newExploredList
---       where
---         nextBranches = if (length (head branches) <= d) then  [b | b <- next (head branches) g, not $ explored (head b) exploredList] else []
---         newBranches = nextBranches ++ tail branches
---         newExploredList = (head $ head branches) : exploredList
+depthLimitedSearch::Graph ->Node->(Branch ->Graph-> [Branch])->[Branch]-> Int->[Node]-> Maybe Branch
+depthLimitedSearch _ _ _ [] _ _ = Nothing
+depthLimitedSearch g destination next branches d exploredList
+  | checkArrival destination (head $ head branches) = Just (head branches)
+  | length (head branches) >= d+1 = depthLimitedSearch g destination next (tail branches) d (foldr (++) [] (tail branches))
+  | otherwise = depthLimitedSearch g destination next newBranches d newExploredList
+      where
+        nextBranches = if (length (head branches) <= d) then  [b | b <- next (head branches) g, not $ explored (head b) exploredList] else []
+        newBranches = nextBranches ++ tail branches
+        newExploredList = (head $ head branches) : exploredList
 
 
 
