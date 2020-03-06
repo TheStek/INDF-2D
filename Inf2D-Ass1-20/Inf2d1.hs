@@ -174,30 +174,84 @@ eval game = if checkWin game maxPlayer then 1 else (if checkWin game minPlayer t
 -- | The alphabeta function should return the minimax value using alphabeta pruning.
 -- The eval function should be used to get the value of a terminal state.
 alphabeta:: Role -> Game -> Int
-alphabeta player game = fn [game] (2) (-2)
-    where
-        fn = if player == maxPlayer then maxV else minV
+alphabeta player game
+  | player == maxPlayer = maxValue [game] 2 (-2)
+  | otherwise = minValue [game] 2 (-2)
+  where
 
-        maxV gs a b
-            | terminal (head gs) && (length gs == 1) = eval (head gs)
-            | otherwise = maxVLoop gs a b (-2)
+    maxValue games a b
+      | terminal (head games) = eval $ head games
+      | otherwise = loopForMax games a b (-2)
 
-        minV gs a b
-            | terminal (head gs) && (length gs == 1) = eval (head gs)
-            | otherwise = minVLoop gs a b (2)
+
+    minValue games a b
+      | terminal (head games) = eval $ head games
+      | otherwise = loopForMin games a b 2
+
+
+
+    loopForMax [] a b v = v
+    loopForMax (g:gs) a b v
+      | newV >= b = newV
+      | otherwise = loopForMax gs a b newV
+      where
+        newV = max v (minValue (moves g minPlayer) a b)
+
+
+    loopForMin [] a b v = v
+    loopForMin (g:gs) a b v
+      | newV <= a = newV
+      | otherwise = loopForMin gs a b newV
+      where
+        newV = min v (maxValue (moves g minPlayer) a b)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- alphabeta player game
+--   | player == maxPlayer = maxValue [game] (2) (-2)
+--   | otherwise = minValue [game] (2) (-2)
+--     where
+--         maxValue gs a b
+--             | terminal (head gs) && (length gs == 1) = eval (head gs)
+--             | otherwise = maxVLoop gs a b (-2)
+
+--         minValue gs a b
+--             | terminal (head gs) && (length gs == 1) = eval (head gs)
+--             | otherwise = minVLoop gs a b (2)
         
-        maxVLoop [] _ _ v = v
-        maxVLoop (x:xs) a b v
-            | v' >= b = v'
-            | otherwise = maxVLoop xs (max v' a) b v'
-            where v' = max v $ minV (moves x maxPlayer) a b
+--         maxVLoop [] _ _ v = v
+--         maxVLoop (x:xs) a b v
+--             | v' >= b = v'
+--             | otherwise = maxVLoop xs (max v' a) b v'
+--             where v' = max v $ minValue (moves x maxPlayer) a b
 
     
-        minVLoop [] _ _ v = v
-        minVLoop (x:xs) a b v
-            | v' <= a = v'
-            | otherwise = minVLoop xs a (min v' b) v'
-            where v' = min v $ maxV (moves x minPlayer) a b
+--         minVLoop [] _ _ v = v
+--         minVLoop (x:xs) a b v
+--             | v' <= a = v'
+--             | otherwise = minVLoop xs a (min v' b) v'
+--             where v' = min v $ maxValue (moves x minPlayer) a b
 
 
 -- | OPTIONAL!
