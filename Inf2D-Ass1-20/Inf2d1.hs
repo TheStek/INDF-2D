@@ -180,12 +180,12 @@ alphabeta player game
   where
 
     maxValue games a b
-      | terminal (head games) = eval $ head games
+      | terminal (head games) && (length games == 1) = eval $ head games
       | otherwise = loopForMax games a b (-2)
 
 
     minValue games a b
-      | terminal (head games) = eval $ head games
+      | terminal (head games) && (length games == 1) = eval $ head games
       | otherwise = loopForMin games a b 2
 
 
