@@ -74,9 +74,14 @@ next branch g = [node : branch | node <- nextNodes]
 
 
 -- |The checkArrival function should return true if the current location of the robot is the destination, and false otherwise.
+
+-- We simply do an equality check on the 2 inputted nodes to see if the curNode is the destination
 checkArrival::Node -> Node -> Bool
 checkArrival destination curNode = destination == curNode
 
+
+-- To check if a node is explored we simply need to check if it is an element of the explored list
+-- Since explored has the same number and order of inputs as elem we can simply use the former as a pseudonym of the latter
 explored::Node-> [Node] ->Bool
 explored = elem 
 
@@ -89,31 +94,58 @@ explored = elem
 -- The function should search nodes using a breadth first search order.
 
 
---
-
-
 breadthFirstSearch::Graph -> Node->(Branch ->Graph -> [Branch])->[Branch]->[Node]->Maybe Branch
+
+-- If we have no more branches to check then we return nothing as no further searching can be done
 breadthFirstSearch _ _ _ [] _ = Nothing
+
 breadthFirstSearch g destination next branches exploredList
+  -- Check if the first branch ends in the destination node and if so return said branch
   | checkArrival destination (head $ head branches) = Just (head branches)
+
+  -- If not we generate the new branches to check, update the explored list, and recursively call the search
   | otherwise = breadthFirstSearch g destination next newBranches newExploredList
     where
+      -- Remove the branch that we checked in the beginning and then add the unexplored nodes that can be reached from
+      -- that branch to the end of the branches list
       newBranches =  (tail branches) ++ [b | b <- (next (head branches) g), not $ explored (head b) exploredList]
+
+      -- Add the node we checked at the start to the explored list
       newExploredList = (head $ head branches) : exploredList
 
 -- | Depth-Limited Search
 -- The depthLimitedSearch function is similiar to the depthFirstSearch function,
 -- except its search is limited to a pre-determined depth, d, in the search tree.
 
+
+
 depthLimitedSearch::Graph ->Node->(Branch ->Graph-> [Branch])->[Branch]-> Int->[Node]-> Maybe Branch
+
+-- If we have no branches to search further then we return nothing
 depthLimitedSearch _ _ _ [] _ _ = Nothing
+
+
 depthLimitedSearch g destination next branches d exploredList
+  -- Check if the first branch in the branches list ends in the destination, if so return said branch
   | checkArrival destination (head $ head branches) = Just (head branches)
-  | length (head branches) >= d+1 = depthLimitedSearch g destination next (tail branches) d (foldr (++) [] (tail branches))
+
+  -- If the first branch in the branches list exceeds the depth limit then we discard it and recursivly call the search function
+  -- with the rest of the branches and the explored list containing only the nodes visited by the non discarded branches
+  -- This way of resetting the explored list will result in duplicates but this shouldn't affect running time much for small graphs
+  | length (head branches) > d = depthLimitedSearch g destination next (tail branches) d (foldr (++) [] (tail branches))
+
+  -- Otherwise we generate new branches to check, discard the branch we already checked, update the explored list and call the search
+  -- recursively
   | otherwise = depthLimitedSearch g destination next newBranches d newExploredList
       where
+
+        -- Generate the branches that follow from the first branch and result in an unexplored node if it doesn't exceed the depth limit
         nextBranches = if (length (head branches) <= d) then  [b | b <- next (head branches) g, not $ explored (head b) exploredList] else []
+        
+        -- Add the newly generated branches to the front of the branches list
         newBranches = nextBranches ++ tail branches
+        
+        -- Add the node we checked at the start to the explored list
         newExploredList = (head $ head branches) : exploredList
 
 
@@ -135,6 +167,8 @@ cost gr branch = sum [head (drop (((sizeOfGraph gr) * from) + to) gr) | (to, fro
 -- | The getHr function reads the heuristic for a node from a given heuristic table.
 -- The heuristic table gives the heuristic (in this case straight line distance) and has one entry per node. It is ordered by node
 -- (e.g. the heuristic for node 0 can be found at index 0 ..)
+
+-- To find the cost we simply access the corresponding element in the heuristic table array using !!
 getHr:: [Int]->Node->Int
 getHr hrTable node = hrTable!!node
 
@@ -145,14 +179,26 @@ getHr hrTable node = hrTable!!node
 ---- Nodes with a lower heuristic value should be searched before nodes with a higher heuristic value.
 
 aStarSearch::Graph->Node->(Branch->Graph -> [Branch])->([Int]->Node->Int)->[Int]->(Graph->Branch->Int)->[Branch]-> [Node]-> Maybe Branch
+
+-- If there are no branches to search we return nothing
 aStarSearch _ _ _ _ _ _ [] _ = Nothing
+
 aStarSearch g destination next getHr hrTable cost branches exploredList
+  
+  -- Check if the current branch ends in a destination node, if so return that branch
   | checkArrival destination (head currBranch) = Just currBranch
+
+  -- If the current branch is explored already recursivley call the search without that branch
   | explored (head currBranch) exploredList = aStarSearch g destination next getHr hrTable cost [b |b<-branches, b /= currBranch] exploredList
   | otherwise = aStarSearch g destination next getHr hrTable cost newBranches newExploredList
   where
+    -- Set the current branch as the branch with the minimum cost + heuristic
     (_, currBranch) = minimum [((getHr hrTable (head branch)) + (cost g branch), branch) | branch<-branches]
+
+    -- Add the reachable branches to the current branches while deleting the current branch
     newBranches = (next currBranch g) ++ [b |b <- branches, b /= currBranch]
+
+    -- Add the node we checked to the explored list
     newExploredList = (head currBranch : exploredList)
 
 
@@ -166,6 +212,8 @@ aStarSearch g destination next getHr hrTable cost branches exploredList
 
 
 -- The function determines the score of a terminal state, assigning it a value of +1, -1 or 0:
+
+-- Check if either player won the game and return the correct value, if neither won return 0
 eval :: Game -> Int
 eval game = if checkWin game maxPlayer then 1 else (if checkWin game minPlayer then (-1) else 0)
 
@@ -173,11 +221,20 @@ eval game = if checkWin game maxPlayer then 1 else (if checkWin game minPlayer t
 
 -- | The alphabeta function should return the minimax value using alphabeta pruning.
 -- The eval function should be used to get the value of a terminal state.
+
+
+
+-- Work out which player we are finding the best possible moves for then call the approprate value function for them
+-- We start with alpha and beta as plus and minus 2 in lieu of infinity as described in the question
 alphabeta:: Role -> Game -> Int
 alphabeta player game
   | player == maxPlayer = maxValue [game] 2 (-2)
   | otherwise = minValue [game] 2 (-2)
   where
+
+
+    -- First check if the first state in the game list is a terminal one and if so return the value
+    -- If not we need to use another function to simulate the for loop described in the pseudocode so we can end it early to prune
 
     maxValue games a b
       | terminal (head games) && (length games == 1) = eval $ head games
@@ -189,6 +246,8 @@ alphabeta player game
       | otherwise = loopForMin games a b 2
 
 
+    -- These loops mimic the for loops at the end of maxValue and minValue in the pseudocode and use guards to terminate early
+    -- in order to perform the pruning
 
     loopForMax [] a b v = v
     loopForMax (g:gs) a b v
@@ -204,25 +263,6 @@ alphabeta player game
       | otherwise = loopForMin gs a b newV
       where
         newV = min v (maxValue (moves g minPlayer) a b)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
