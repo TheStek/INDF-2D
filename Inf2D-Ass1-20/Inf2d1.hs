@@ -249,15 +249,15 @@ alphabeta player game
     -- These loops mimic the for loops at the end of maxValue and minValue in the pseudocode and use guards to terminate early
     -- in order to perform the pruning
 
-    loopForMax [] a b v = v
+    loopForMax [] _ _ v = v
     loopForMax (g:gs) a b v
       | newV >= b = newV
       | otherwise = loopForMax gs (max newV a) b newV
       where
-        newV = max v (minValue (moves g minPlayer) a b)
+        newV = max v (minValue (moves g maxPlayer) a b)
 
 
-    loopForMin [] a b v = v
+    loopForMin [] _ _ v = v
     loopForMin (g:gs) a b v
       | newV <= a = newV
       | otherwise = loopForMin gs a (min newV b) newV
