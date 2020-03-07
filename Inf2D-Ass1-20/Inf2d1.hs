@@ -267,33 +267,6 @@ alphabeta player game
 
 
 
-
--- alphabeta player game
---   | player == maxPlayer = maxValue [game] (2) (-2)
---   | otherwise = minValue [game] (2) (-2)
---     where
---         maxValue gs a b
---             | terminal (head gs) && (length gs == 1) = eval (head gs)
---             | otherwise = maxVLoop gs a b (-2)
-
---         minValue gs a b
---             | terminal (head gs) && (length gs == 1) = eval (head gs)
---             | otherwise = minVLoop gs a b (2)
-        
---         maxVLoop [] _ _ v = v
---         maxVLoop (x:xs) a b v
---             | v' >= b = v'
---             | otherwise = maxVLoop xs (max v' a) b v'
---             where v' = max v $ minValue (moves x maxPlayer) a b
-
-    
---         minVLoop [] _ _ v = v
---         minVLoop (x:xs) a b v
---             | v' <= a = v'
---             | otherwise = minVLoop xs a (min v' b) v'
---             where v' = min v $ maxValue (moves x minPlayer) a b
-
-
 -- | OPTIONAL!
 -- You can try implementing this as a test for yourself or if you find alphabeta pruning too hard.
 -- If you implement minimax instead of alphabeta, the maximum points you can get is 10% instead of 15%.
@@ -301,11 +274,7 @@ alphabeta player game
 -- The minimax function should return the minimax value of the state (without alphabeta pruning).
 -- The eval function should be used to get the value of a terminal state.
 minimax:: Role -> Game -> Int
-minimax player game
-    | terminal game = eval game
-    | player == maxPlayer = maximum [minimax (switch player) g | g <- moves game player]
-    | otherwise = minimum [minimax (switch player) g | g <- moves game player]
-
+minimax player game = undefined
 
 {- Auxiliary Functions
 -- Include any auxiliary functions you need for your algorithms below.
