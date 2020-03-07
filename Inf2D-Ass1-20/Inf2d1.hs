@@ -252,7 +252,7 @@ alphabeta player game
     loopForMax [] a b v = v
     loopForMax (g:gs) a b v
       | newV >= b = newV
-      | otherwise = loopForMax gs a b newV
+      | otherwise = loopForMax gs (max newV a) b newV
       where
         newV = max v (minValue (moves g minPlayer) a b)
 
@@ -260,7 +260,7 @@ alphabeta player game
     loopForMin [] a b v = v
     loopForMin (g:gs) a b v
       | newV <= a = newV
-      | otherwise = loopForMin gs a b newV
+      | otherwise = loopForMin gs a (min newV b) newV
       where
         newV = min v (maxValue (moves g minPlayer) a b)
 
