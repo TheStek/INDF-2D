@@ -125,6 +125,10 @@ depthLimitedSearch::Graph ->Node->(Branch ->Graph-> [Branch])->[Branch]-> Int->[
 depthLimitedSearch _ _ _ [] _ _ = Nothing
 
 
+-- If the depth is 0 we won't be able to find anything and return nothing
+depthLimitedSearch _ _ _ _ 0 _ = Nothing
+
+
 depthLimitedSearch g destination next branches d exploredList
   -- Check if the first branch in the branches list ends in the destination, if so return said branch
   | checkArrival destination (head $ head branches) = Just (head branches)
