@@ -1,5 +1,5 @@
 -- Inf2d Assignment 1 2017-2018
--- Matriculation number:
+-- Matriculation number: s1829305
 -- {-# OPTIONS -Wall #-}
 
 
