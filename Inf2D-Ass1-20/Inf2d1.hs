@@ -152,7 +152,8 @@ depthLimitedSearch g destination next branches d exploredList
         newBranches = nextBranches ++ tail branches
         
         -- Add the node we checked at the start to the explored list
-        newExploredList = (head $ head branches) : exploredList
+        --newExploredList = (head $ head branches) : exploredList
+        newExploredList = tail $ head branches
 
 
 
