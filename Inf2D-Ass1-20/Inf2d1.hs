@@ -138,8 +138,8 @@ depthLimitedSearch g destination next branches d exploredList
   -- This way of resetting the explored list will result in duplicates but this shouldn't affect running time much for small graphs
   | length (head branches) > d = depthLimitedSearch g destination next (tail branches) d (foldr (++) [] (tail branches))
 
-  
-  | explored (head $ head branches) newExploredList = depthLimitedSearch g destination (tail branches) d exploredList
+
+  | explored (head $ head branches) newExploredList = depthLimitedSearch g destination next (tail branches) d exploredList
   -- Otherwise we generate new branches to check, discard the branch we already checked, update the explored list and call the search
   -- recursively
   | otherwise = depthLimitedSearch g destination next newBranches d newExploredList
